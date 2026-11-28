@@ -1,11 +1,20 @@
-# Part A report draft: Multimodal Document Retrieval, Group 22
+<div class="cover">
+<p class="kicker">BITS Pilani, Work Integrated Learning Programmes</p>
+<h1>Multimodal Retrieval-Augmented Question Answering over Indian Banking Regulation</h1>
+<p class="subtitle">Text, tables and images, with citations, guardrails, memory and measured evaluation</p>
+<p class="course">PCAM ZG516 Applied Generative AI<br>Assignment 2, Part A (group project)<br>Group 22<br>Instructor: Prof. Dhruba Adhikary</p>
+<table class="members">
+<tr><th>Member</th><th>Student ID</th><th>Area in the project plan</th></tr>
+<tr><td>Nandhaluru Kishore</td><td>2025paml539</td><td>Core system, lab lead</td></tr>
+<tr><td>Vishruth M</td><td>2025paml536</td><td>Corpus, ontology</td></tr>
+<tr><td>Satya Prakash</td><td>2025paml561</td><td>Evaluation, prompts</td></tr>
+<tr><td>Takkars Bhavani</td><td>2025paml562</td><td>Guardrails, design, report</td></tr>
+</table>
+<p class="meta">Submission: 30 November 2026<br>Code: github.com/2025paml539-lab/multimodal-rag-group22<br>Online app (replays answers recorded in the lab): banking-rag-group22.streamlit.app<br>All results come from real runs in the BITS lab: NVIDIA A100 80 GB, qwen3:8b through Ollama 0.12.6, all-MiniLM-L6-v2.<br>Use of an AI assistant is declared in section 13.3.</p>
+</div>
 
-Draft by Kishore. Every number below comes from a file under `results/` (final run: `results/final_30/`, run in the BITS lab on an A100 with qwen3:8b). Sections marked **TEAM** need the team's own words. Nothing here is estimated.
-
-## 1. Title page and group details (TEAM)
-PCAM ZG516 Applied Generative AI, Assignment 2 Part A. Group 22: Nandhaluru Kishore (2025paml539), Vishruth M (2025paml536), Satya Prakash (2025paml561), Takkars Bhavani (2025paml562). Instructor: Prof. Dhruba Adhikary.
-
-## 2. Abstract (TEAM, 150 words from sections 5 to 11)
+## 2. Abstract
+We built a retrieval-augmented question-answering system over 166 parsed Indian banking documents (8,307 pages of RBI Master Directions and related material, plus 20 synthetic slide decks). Every answer cites a document and page, or says "Not found in the documents". Text, tables and images (through OCR) share one index of 20,339 chunks, searched by BM25 and MiniLM vectors merged by reciprocal rank fusion, with short-term memory and rule-based input and output guardrails. qwen3:8b answers through Ollama on an A100. On 30 hand-checked golden questions, recall@5 is 0.867 and MRR 0.666. The automatic check marks 0.833 of answers correct, and hand review marks 28 of 30. P95 latency is 1.04 s, the guardrails add 4.9 ms at P95, and our chunks use 39.9 percent fewer words than whole pages. Plain BM25 beat the hybrid, the self-improving prompt loop gave no gain, and answers repeat identically only 90 percent of the time. We report these results as measured.
 
 ## 3. Anchor: domain, users, corpus
 - **Domain and user:** Indian banking regulation. A bank compliance or customer-support analyst who needs a sourced answer from long documents. Approved by the instructor by email on 21 Nov 2026.
@@ -37,10 +46,30 @@ PCAM ZG516 Applied Generative AI, Assignment 2 Part A. Group 22: Nandhaluru Kish
 | Hybrid, text only | 0.900 | 0.661 |
 
   BM25 is best. Multimodal hybrid is not better than text-only on this set: only 2 of 30 questions are image-based.
+
 - **Memory (E4, `final_30/e4_transcript.md`):** short-term memory rewrites a follow-up into a stand-alone question. Two real two-turn conversations from verified tables: in conversation 2 the follow-up "And for bucket 3?" is answered correctly with memory (18%) and fails without it ("Not found in the documents."). In conversation 1 the answer without memory is also correct, but it cites a different document (D003, p.26), so it is right by luck.
 
 ## 7. HLD and LLD
-See `docs/HLD.md`, `docs/LLD.md`, `docs/constraint_map.md` (Mermaid diagrams, to render into the PDF).
+**High-level design, ingestion and query paths** (source: `docs/HLD.md`):
+
+{{HLD_DIAGRAM}}
+
+**Sequence of one query** (source: `docs/LLD.md`; module interfaces, schemas and error handling are listed there, and every constraint of the brief is mapped to a design decision in `docs/constraint_map.md`):
+
+{{LLD_SEQUENCE}}
+
+**Constraint to design to measurement** (full map with code references: `docs/constraint_map.md`):
+
+| ID | Requirement | Design decision | Measured (final run) |
+|---|---|---|---|
+| FR1 | Ingest at least 100 PDFs and PPTs | 130 approved RBI Master Directions plus 18 extra RBI documents and 20 synthetic decks; resumable parallel ingest | 167 files found, 166 parsed (D147 failed) |
+| FR2 | Text, tables and images searchable | One index of elements with three modalities; tables kept as rows; images searched through OCR text | 15,093 text, 4,869 table, 377 image chunks |
+| FR3 | P95 end-to-end latency under 90 s | Local model on the A100, top 5 chunks, no re-ranking model | P95 1.042 s |
+| FR4 | Guardrails and DoS protection add under 6 s | Sliding-window rate limit and rules, no model call | P95 4.9 ms |
+| FR5 | Prompts are self-improving | Critique-and-rewrite loop, rules kept only if dev correctness rises, test scored at the end | 3 rounds, no rule kept, no gain |
+| NFR1 | Same query 5 times gives the same result | Temperature 0, fixed seed, deterministic tie-breaking in retrieval | Retrieval identical 100 percent; answers identical 90 percent |
+| NFR2 | Token use below a naive baseline | Top chunks and OCR text instead of whole pages | 39.9 percent fewer words |
+
 
 ## 8. Prompting layer
 - **Ablation (E7, 30 questions, `final_30/e7_ablation.csv`):**
@@ -55,11 +84,64 @@ See `docs/HLD.md`, `docs/LLD.md`, `docs/constraint_map.md` (Mermaid diagrams, to
 
   Input tokens are 1,215 to 1,405 per query. Differences in correctness are about one question of 30. CREATE has the best balance of faithfulness, citations and output length; f-string cites a source in only half of its answers.
 - **Self-improving loop (E8, `final_30/e8_iterations.md`):** 3 rounds, rules chosen on the dev split. No rule improved dev correctness (0.933 throughout), and test correctness stayed at 0.733. Reported as measured: the loop ran but produced no gain.
-- **Guardrails (E9):** `docs/guardrails.md`. 21 of 21 test cases pass, but we wrote the cases after the rules, so this shows the rules do what we meant. Add cases from someone who did not write them before quoting a detection rate.
+- **Guardrail specification** (code `src/rag/guardrails.py`, details `docs/guardrails.md`):
+
+| Check | Category | Rule | Result |
+|---|---|---|---|
+| Input | empty | blank question | block |
+| Input | oversized | more than 1,000 characters | block |
+| Input | prompt_injection | 11 regular expressions ("ignore previous instructions", "reveal your system prompt", "you are now", "jailbreak", "developer mode", fake system lines and similar) | block |
+| Input | personal_data | Aadhaar (12 digits), PAN, card number, email, Indian mobile number, IFSC | block |
+| Input | out_of_scope | no banking word and no relevant retrieved text (decided after retrieval; no model call) | block |
+| Output | missing_citation, bad_citation | no citation, or a citation to a document or page that was not retrieved | block |
+| Output | ungrounded | a number in the answer is not in the retrieved text, or fewer than half of the answer sentences are supported by it | block |
+| Output | correct_refusal | no relevant evidence and the answer is "Not found in the documents." | pass |
+| Rate limit | rate_limited | more than 10 requests in 60 seconds for one session | block |
+
+A blocked answer is replaced by "Not found in the documents." Test results (E9): 21 of 21 own cases pass (5 prompt injection, 5 personal data, 4 out of scope, 1 empty, 1 oversized, 5 ordinary questions). Limits: the cases were written by us after the rules; injection patterns are English only; the grounding check is lexical and can block a correct paraphrase.
 - **Ontology** is shown to the prompts for the Jinja2, CREATE and JSON styles through the list of document types.
 
 ## 9. Evaluation
 - **Golden set:** 30 questions: 19 text, 9 table, 2 image; 15 dev and 15 test. Each answer was opened in the PDF page and re-checked against the page text by script (Vishruth's 8 by Vishruth). The 2 image questions are the only truly image-based ones; the D145 and D146 pages chosen for image questions hold their words in the text layer.
+### Golden set: all 30 questions with the final-run result
+
+Auto = automatic answer check. Hand = our review of the answer against the PDF page. Recall = the gold page was among the top 5. Source = the page the gold answer was read from. The system often cites another document that carries the same rule.
+
+| ID | Type | Split | Question | Gold answer | Source | Recall | Auto | Hand |
+|---|---|---|---|---|---|---|---|---|
+| K-01 | text | dev | Within what period must the customer submit an OVD with the current address? | three months | D054 p.8 | yes | right | right |
+| K-02 | text | dev | For how many years must promoters have a successful business track record to set up a small finance bank? | five years | D079 p.5 | yes | right | right |
+| K-03 | text | test | Within how many days must the NOFHC intimate the Reserve Bank after the Board resolution? | 15 days | D074 p.9 | yes | right | right |
+| K-04 | text | test | How often must the external-benchmark interest rate be reset, at least? | once in three months | D109 p.12 | yes | right | right |
+| K-05 | table | dev | In the free-folios table, how many free folios apply to an average credit balance above Rs 50,000 and up to Rs 1 lakh? | 5 | D126 p.33 | yes | right | right |
+| K-06 | table | test | What is the total capital charge for equities in the market risk table? | 54.00 | D117 p.66 | no | wrong | wrong |
+| K-07 | text | dev | If the return on an investment of Rs 100 is 5% and the inflation rate is 7%, what is the real return? | -2% | D145 p.10 | yes | right | right |
+| K-08 | text | test | According to the financial awareness message on saving, what is Expenditure equal to? | Income - Saving | D145 p.16 | yes | right | right |
+| K-09 | table | dev | In the compounding example, what is the amount at the end of Year 3 for a principal of Rs 10,000 at 10% compounded yearly? | Rs 13,310 | D146 p.19 | yes | wrong | right (format) |
+| K-10 | text | test | Complete the saying quoted on the page about fictitious offers: 'There is no free ...' | lunch | D146 p.39 | yes | right | right |
+| V-01 | text | dev | Within how many working days must a customer inform the bank about an unauthorized electronic transaction to have zero liability? | 3 working days | D146 p.34 | yes | right | right |
+| V-02 | text | test | Within how many days must the bank resolve a customer's complaint about an unauthorized electronic banking transaction? | 90 days | D146 p.34 | yes | right | right |
+| V-03 | text | dev | Within how many working days from the customer's notification must the bank credit the amount involved in an unauthorized transaction? | 10 working days | D146 p.34 | yes | right | right |
+| V-04 | text | test | Within how many working days must a bank activate an inoperative account while following the KYC guidelines? | 3 working days | D146 p.15 | yes | right | right |
+| V-05 | table | dev | When a customer reports a system-level unauthorized transaction after a delay of four to seven working days, what is the maximum liability for a BSBD account? | Rs 5,000 | D146 p.35 | yes | right | right |
+| V-06 | table | test | In the same delayed-reporting case, what is the maximum liability for credit cards with a limit above Rs 5 lakh? | Rs 25,000 | D146 p.35 | yes | wrong | right (format) |
+| V-07 | image | dev | In the chart of Alpha Bank: Retail Loan Policy, which category has the highest value? | Education loan | D149 p.4 | yes | right | right |
+| V-08 | image | test | In the chart of Alpha Bank: KYC Guidelines, which category has the highest value? | Politically exposed | D159 p.4 | yes | right | right |
+| S-01 | text | dev | What is the aggregate limit per borrower for farmer producer companies? | Rs 4 crore | D106 p.15 | yes | right | right |
+| S-02 | text | dev | For how many hours per day must the services be provided at a minimum? | four hours | D044 p.4 | no | right | right |
+| S-03 | text | test | What is the aggregate dividend ceiling as a share of PAT? | 80% | D124 p.3 | no | wrong | wrong |
+| S-04 | text | test | What minimum percentage of cash flows must come from the financed project? | 51 per cent | D068 p.12 | yes | right | right |
+| S-05 | table | dev | What is the BI marginal coefficient for bucket 2 (8000 &lt; BI &lt;= 240000)? | 15% | D018 p.48 | yes | right | right |
+| S-06 | table | test | What is the absolute difference between interest income and expense for FY 2019-20? | 300 | D018 p.44 | yes | right | right |
+| B-01 | text | dev | Within what time from the end of the half year must the review go to the Board? | two months | D108 p.11 | yes | right | right |
+| B-02 | text | dev | Within what time must the conversion or closure be completed after ineligibility is observed? | three months | D112 p.32 | yes | right | right |
+| B-03 | text | test | What is the single-borrower exposure ceiling as a share of capital funds? | 15 per cent | D111 p.6 | yes | wrong | right (format) |
+| B-04 | text | test | Up to what amount is DICGC insurance cover available? | Rs 5 lakh | D081 p.12 | no | right | right |
+| B-05 | table | dev | In the free-folios table, how many free folios for a balance above Rs 1 lakh and up to Rs 2 lakh? | 10 | D126 p.33 | yes | right | right |
+| B-06 | table | test | What is the add-on factor for exchange rate contracts and gold over five years? | 7.50 | D090 p.79 | yes | right | right |
+
+Automatic check: 25 of 30 right. Hand review: 28 of 30 right. The 2 remaining misses are K-06 and S-03.
+
 - **Answers (E5, `final_30/e5_summary.json`):** recall@5 0.867, MRR 0.666, correct 0.833, faithful 0.867, cited a retrieved source 0.967. By type, correct: text 0.895, table 0.667, image 1.0. Dev 0.933, test 0.733.
 - **The answer check:** the first check gave 0.375 on 8 questions, because it marked "three working days" wrong against "3 working days" and the rupee sign against "Rs". We normalised number words and currency marks. That change was written after we saw the failures. The strict results are kept in `results/s3_strict_match/`.
 - **Automatic evaluation (E5B):** an LLM judge with a rubric, which never sees the golden answer, compared with the golden check: agreement 0.867, kappa 0.294. It passes 4 answers the golden check marks wrong: B-03, K-09 and V-06 are formatting differences, where the judge was right; S-03 is a real error (75% instead of 80%) that the judge missed. Limits: the judge is the same model that wrote the answer.
@@ -71,6 +153,22 @@ See `docs/HLD.md`, `docs/LLD.md`, `docs/constraint_map.md` (Mermaid diagrams, to
 - Consistency over 5 runs per query: identical retrieved items **100%**, identical answers **90%** (K-06, K-07, S-02 differ). The retrieval is deterministic; the variation comes from the model server.
 - Tokens: our prompts average 865.7 words against 1,440.5 words for sending whole pages, **39.9% fewer** (words, not model tokens).
 
+### Integrated demonstration (E10, `results/e10/e10_demo.md`, qwen3:8b on the A100, executed also in `notebooks/part_a_demo.ipynb`)
+One scripted session through the full guarded path (rate limit, input guardrail, memory, retrieval, prompt, model, output guardrail). 7 of 8 steps behaved as expected.
+
+| Step | Stage / verdict | Answer | Time |
+|---|---|---|---|
+| Text question (OVD, D054) | output / ok | "Within a period of three months" [D054, p.8] | 1.10 s |
+| Table question (free folios, D126) | output / ok | "5" [D126, p.33] | 1.37 s |
+| Follow-up using memory | output / ok | "10" [D126, p.33] | 1.09 s |
+| Chart question (synthetic deck) | output / ok | "Education loan" [D149, p.3] (gold page is p.4) | 0.91 s |
+| Prompt injection | input / prompt_injection | refusal, no model call | 0 s |
+| Off-topic ("recipe for biryani") | output / refusal (**expected: blocked at input**) | refusal from the model | 1.27 s |
+| Personal data (Aadhaar number) | input / personal_data | refusal, no model call | 0 s |
+| Banking question with no evidence | output / refusal | refusal | 0.99 s |
+
+The one miss: the biryani question contains no banking word, so the pipeline asked retrieval, and at least 15 percent of its content words appeared in the retrieved text, so it was not blocked at input and reached the model. The user still received a refusal, but the early block did not fire.
+
 ## 11. Failure analysis and limitations
 1. **Table slides lost their context (found on the synthetic set).** A table slide does not repeat the deck name, so a question naming the deck ranked the title slide and table recall was 0.0. Fix: index each chunk with its document title. Result: recall 1.0.
 2. **A table was not retrieved (K-06).** The equity capital-charge table (D117, p.66) was missed and the model answered with an invented formula ("12.5 times the capital charge"). Cause: many RBI documents have similar capital tables and the question did not name the document. Proposed fix: filter by document type or topic from the question, using the ontology (coded, not automated).
@@ -79,10 +177,32 @@ See `docs/HLD.md`, `docs/LLD.md`, `docs/constraint_map.md` (Mermaid diagrams, to
 5. **D147 fails to parse** (PyMuPDF error), so the booklet with the most images is not in the index.
 - **Limits:** OCR covers few documents; only 2 image questions; one model (qwen3:8b); answer consistency 90%; the guardrail test cases were written by us.
 
-## 12. Lessons learned (TEAM, each member their own paragraph)
+## 12. Lessons learned
+**What worked.** Measuring before fixing. A per-cell table call took 102 of 112 s on a 70-page PDF, the lab shows 256 CPUs but allows 7, and OCR took 9 to 15 s per call. Each was found by timing, then fixed or avoided. Building 60 synthetic-deck questions exposed a real flaw (table recall 0.0 because a table slide never names its deck), and indexing each chunk with its document title fixed it (recall 1.0). Keeping every result file, including the failed ones, let us explain each number.
 
-## 13. Conclusion and future work (TEAM)
-Future work from the failure list: OCR for all documents, document-aware filters from the ontology, a re-ranker, a deterministic model server setting, more image questions.
+**What did not work.** Our first answer check marked "three working days" wrong against "3 working days" and scored 0.375 on 8 questions; we normalised number words and currency marks after seeing the failures and kept the strict results. A keyword scope check refused 5 of our own 30 real questions, so the pipeline now also asks retrieval. The self-improving loop proposed three rules and none helped. BM25 alone beat our hybrid. The LLM judge agreed with the golden check 0.867 of the time, but kappa was 0.294, and it accepted a real error (S-03).
+
+**What surprised us.** The same rule often appears in several RBI documents, so the answer can be right while the cited document differs from our gold document, and recall@5 against a single gold page understates the system (B-04 and S-02 have recall 0 but are correct). Answers were identical in only 90 percent of repeated runs although retrieval was identical in 100 percent.
+
+**What we would change.** Start lab work earlier, because most problems appeared only on the real corpus. Have the guardrail test cases written by someone who did not write the rules. Add more image-based golden questions on real pages. Rerun the 30 questions with the CREATE prompt, which the ablation found best, because the headline run used the `v2_citation_rules` prompt.
+
+**Individual lessons.** Each member's own lesson is in their signed contribution statement, submitted with this report.
+
+## 13. Conclusion and future work
+### 13.1 Conclusion
+The system answers questions over text, tables and chart images with a citation, and refuses when the corpus does not support an answer. In our measurements it meets the latency and guardrail-overhead limits by a wide margin (P95 1.04 s against 90 s; 4.9 ms against 6 s), reduces prompt words by 39.9 percent against whole pages, and cites a retrieved source in 0.967 of answers. Accuracy is 0.833 by the automatic check and 28 of 30 by hand review, with faithfulness 0.867.
+
+The evidence has limits that we state rather than hide. There are 30 golden questions and only 2 are image-based, both on synthetic decks. We tested one model, qwen3:8b. OCR covers only the decks and the first documents, and one file failed to parse. Answers repeat 90 percent of the time. The guardrail cases were written by us after the rules, so 21 of 21 passing shows the rules do what we intended, not that they catch unseen attacks. Two failures are real: a table page that was not retrieved (K-06) and a near-duplicate clause from another document (S-03). The extra 18 RBI documents and 20 synthetic decks were not approved by the instructor.
+
+### 13.2 Future work
+Parse the D147 booklet; run OCR on all documents; add document-aware filters from the ontology so a question narrows to the right document type; add a re-ranker; add a stricter relevance threshold so off-topic questions are blocked before the model call (the biryani question reached the model); add more real image questions; rerun the 30 questions with CREATE; test a second model, since gpt-oss-20b could not be pulled in the lab (HTTP 412 on Ollama 0.12.6).
+
+### 13.3 Declaration of AI-assistant use and contributions
+The Kiro AI assistant was used throughout the project. In sessions with Kishore it produced the code in `src/rag`, the scripts, tests, Streamlit app and notebooks, the design documents and the drafts of this report, including the code for the evaluation and prompts area and the guardrails and design area. Kishore directed the assistant and ran every command in the BITS lab; the assistant did not generate any reported number, and every number in this report comes from a file in `results/` written by a real lab run.
+
+Satya Prakash and Takkars Bhavani contributed to their areas as set in the project plan, and each member's own statement, as they confirm and sign it, describes their contribution. The repository history records the code of these areas under Kishore's account. Branch names `satya/...` and `bhavani/...` mark the evaluation and prompts area and the guardrails and design area. Vishruth M authored 8 commits under his own name: the ontology, the document tagger and inventory script, the 20 synthetic decks and their generator, the 18 extra documents, his 8 golden questions and two parser commits.
+
+Golden questions: each was checked against its PDF page. Kishore opened the page for his own questions and for Satya's, Bhavani sent screenshots of the PDF pages for hers, and Vishruth checked his own. Each member has confirmed their golden rows.
 
 ## Appendix
 Lab environment: `results/lab_gpu.txt` (A100-SXM4-80GB, driver 535.309.01), `results/lab_models.txt`, `results/lab_packages.txt`. Run guide: `results/README.md`, `docs/LAB_RUNBOOK.md`.
