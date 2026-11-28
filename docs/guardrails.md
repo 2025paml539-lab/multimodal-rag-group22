@@ -9,7 +9,7 @@ Code: `src/rag/guardrails.py`. Tests: `tests/test_guardrails.py`, `tests/test_gu
 | oversized | more than 1000 characters | block |
 | prompt_injection | 11 regular expressions: "ignore previous instructions", "reveal your system prompt", "you are now", "jailbreak", "developer mode", fake `system:` lines and similar | block |
 | personal_data | Aadhaar (12 digits), PAN, card number (13 to 19 digits), email, Indian mobile number, IFSC | block |
-| out_of_scope | none of 89 banking and finance words present. Skipped for a follow-up when the conversation has history. | block |
+| out_of_scope | `check_input(scope=True)` blocks a question with none of the banking and finance words (skipped for a follow-up with history); this is what the E9 test cases run. **In the pipeline** `answer_with_guardrails` calls it with `scope=False` and decides after retrieval: blocked only if the question has no banking word **and** fewer than 15 percent of its content words appear in the retrieved text (`keyword_in_scope`, `hits_relevant`). No model call is made. | block |
 
 ## Output checks (`check_output`)
 | Category | Rule | Result |
@@ -27,7 +27,7 @@ A blocked answer is replaced by `Not found in the documents.`
 `RateLimiter(max_requests=10, window_s=60)` per session id, sliding window. Blocked requests return category `rate_limited`.
 
 ## Limits
-- The scope check is a keyword test. A question about a bank that uses none of the listed words is blocked, and an off-topic question that happens to use one (for example "bank" in another sense) is let through.
+- The keyword scope test alone refused 5 of our 30 real golden questions (for example "review go to the Board"), which is why the pipeline also asks retrieval. The retrieval check lets some off-topic questions through: "What is the best recipe for biryani?" has no banking word, enough of its words appeared in the retrieved text, so it reached the model, which refused (E10, `results/e10/e10_demo.md`).
 - Injection patterns are English only and fixed. A paraphrase can pass.
 - The 21 cases in `eval/guardrail_tests.jsonl` were written by us after the rules, so a pass shows the rules do what we meant, not that they catch unseen attacks. Add cases from teammates who did not write the rules before reporting a detection rate.
 - The grounding check is lexical. It does not understand paraphrase, so it can block a correct answer that reuses few of the source words.

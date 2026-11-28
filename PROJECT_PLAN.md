@@ -6,37 +6,40 @@ Instructor approval of the corpus and scenario: **received** (Prof. Dhruba Adhik
 
 ---
 
-## 0. Status and next actions (updated Sunday 22 November, evening)
+## 0. Status (Saturday 28 November 2026, night)
+Sections 1 to 6 and 8 to 9 below are the plan written on 21 to 22 November and are kept as the record of that plan. This section and sections 5 and 7 are updated to what actually happened.
 
 ### Done
+| Item | Where to see it |
+|---|---|
+| Instructor approval of corpus and scenario (21 Nov) | email of 21 Nov, 9:56 PM |
+| Lab: A100, PyTorch 2.8.0+cu128, Ollama 0.12.6, qwen3:8b; ingest of 167 files (166 parsed, D147 failed), 20,339 chunks | `docs/LAB_SETUP.md`, `docs/LAB_RUNBOOK.md`, `results/ingest_summary.json` |
+| Core code and 100 offline tests (fake model, not results) | `src/rag/`, `tests/` |
+| Corpus manifest, ontology, metadata, 20 synthetic decks, 18 extra documents (not approved by the instructor) | `corpus/`, `ontology.yaml` |
+| 30 golden questions (19 text, 9 table, 2 image), dev and test split; each checked against its PDF page, each member confirmed their rows | `eval/golden_*.jsonl` |
+| Experiments E1 to E10, real lab results | `results/final_30/`, `results/e10/`, `results/README.md` |
+| Guardrails, rate limiter, guardrail tests (E9) | `src/rag/guardrails.py`, `docs/guardrails.md` |
+| HLD, LLD, constraint map | `docs/HLD.md`, `docs/LLD.md`, `docs/constraint_map.md` |
+| Executed notebook, lab live-demo notebook, online Streamlit app | `notebooks/`, https://banking-rag-group22.streamlit.app/ |
+| Report draft, 11 pages built (cover, abstract, tables, lessons, conclusion, AI declaration) | `report/REPORT_DRAFT.md`, `report/build_pdf.py` |
+| Contribution statements drafted and sent to the members for signature | with the group email |
 
-| Item | Who | Where to see it |
-|---|---|---|
-| Instructor approval of corpus and scenario | Kishore | email of 21 Nov, 9:56 PM; Q/A forum post |
-| Lab notebook: A100 GPU, PyTorch 2.8.0+cu128, Ollama 0.12.6 on the GPU (121 tokens/s with qwen3:8b), repos cloned in the lab | Kishore | `docs/LAB_SETUP.md` |
-| Repository, project plan, lab guide, `scripts/lab_start.sh` (script not yet run) | Kishore | this repo |
-| Core code skeleton, `src/rag/`: elements, chunking, PDF/PPT parsers, BM25 + dense + fusion retrieval, memory, LLM client. 33 offline tests pass | Kishore | `src/rag/`, `tests/` |
-| Plan emailed to the team | Kishore | sent 21 Nov |
+### Not done yet
+| Item | Owner |
+|---|---|
+| Demo video, 8 to 10 minutes, all four speak (script prepared) | everyone, recorded by Kishore |
+| Signed contribution statements and lessons from all four | each member |
+| Final report PDF (built after the signed statements arrive) | Kishore |
+| Part B: own repository, registry, golden set, three models, report of 8 pages or fewer | each member separately |
+| Optional improvements: D147 parse failure, OCR for D145 and D146, stricter relevance threshold for off-topic questions, more image-based golden questions, rerun the 30 questions with the CREATE prompt | Kishore |
 
-Nothing from Vishruth, Satya or Bhavani is in the repository yet, and nobody has confirmed a role.
-Not yet run on real files: the PDF and PPT parsers, the embedding model, the lab start script, the model pulls for gpt-oss and DeepSeek.
-
-### Next actions, by person
-
-| Who | Next (due) | After that |
-|---|---|---|
-| **Kishore** | Read `src/rag/index.py` before the lab. Book session S2. In S2 (Mon 23): `git pull`, `lab_start.sh` with the three models, virtual environment from `requirements-lab.txt`, run the parsers on 3 to 5 real documents | S3 (Tue 24): ingest the whole corpus, real embeddings, two chunking configurations (E1, E2) |
-| **Vishruth** | Source list of 100+ public documents (title, URL, type) as `corpus/manifest.csv` (Mon 23). Download and dedupe by SHA-256 (Tue 24) | Inventory counts: documents, pages, tables, images. `ontology.yaml`. Model-serving config and token counts |
-| **Satya** | Golden-set file format and metric code (Recall@k, MRR, correctness, faithfulness) (Mon 23). Prompt templates v0, the five variants (Mon 23) | Golden set frozen with a dev/test split (Wed 25). Ablation, automatic evaluation, self-improving loop |
-| **Bhavani** | Guardrail skeleton: input checks (injection, out-of-scope, personal data) and output checks (grounded, cited, refusal), DoS limiter, test harness (Mon 23). Streamlit skeleton | HLD diagram and constraint map (Tue 24). Non-functional benchmark (E6), report assembly |
-| **Everyone** | Reply to confirm your role. Check how many lab sessions your account has and book one for Mon 23 to Wed 25. Send Kishore your GitHub username and the email on it. Write your 8 golden questions from the real documents once the corpus is downloaded (Tue 24) | Your own lesson learned; take part in the demo |
-| **Part B (each member separately)** | Choose your own use case from your own work. Keep your repo private. Do not share golden sets | Registry, schemas, golden set, three-model run |
-
-Working rule: branch per person, merge into `main` through a pull request, offline tests pass before every push
-(`python -m unittest discover -s tests -t .`).
+### Differences between plan and what happened
+- The lab was used in three launches on the Prayogshala portal (21, 23 and 28 Nov), not the seven sessions planned. Most experiments ran on 28 Nov.
+- The golden questions were checked against PDF pages: Kishore for his and Satya's, Bhavani from screenshots she sent, Vishruth for his.
+- File names changed during the work: the code lives in `src/rag/`, golden questions in `eval/golden_<name>.jsonl`, final results in `results/final_30/`.
+- Roles are as planned. Each member's contribution statement says what they did. The repository history records the code under Kishore's account except 8 commits by Vishruth.
 
 ---
-
 ## 1. The most important fact: this project runs in the lab
 
 > **The real work can only be done in the BITS lab (Kubeflow notebook with an NVIDIA A100 80 GB).
@@ -56,7 +59,7 @@ self-improving loop, latency and consistency. Step-by-step lab instructions are 
 Lab limits we have already met (account of Nandhaluru Kishore; teammates should check their own):
 
 - 10 booked sessions per student, 2 hours each. We assume the GPU can only be used inside a booked session (not yet verified, see section 9).
-- Notebook limits: 30 GB disk, 14 GB memory, 6 CPUs, 1 GPU.
+- Notebook limits: 30 GB disk, 14 GB memory, 1 GPU, and 7 CPUs allowed although the lab shows 256 (measured on 28 Nov).
 - GPU driver 535 (CUDA 12.2). We use **PyTorch 2.8.0+cu128** and **Ollama 0.12.6**. Newer Ollama refuses this driver.
 - `/tmp` is wiped when the notebook restarts. Code, results and Ollama live in the home folder and survive.
 
@@ -67,13 +70,13 @@ Lab limits we have already met (account of Nandhaluru Kishore; teammates should 
 | Rubric part (marks) | What the marker looks for | Evidence in this repo | Owner |
 |---|---|---|---|
 | Anchor: corpus and scenario (1.0) | 100+ documents, text + tables + images, clear user and scenario | `corpus/manifest.csv`, inventory table in report | Vishruth |
-| A1 Preprocessing and embedding (2.0) | multimodal parsing, OCR/detection, chunking, metadata, embedding choice | `src/ingest/`, `results/e1_inventory.json`, `results/e2_chunking.csv` | Kishore |
-| A2 Vector store, memory, retrieval (2.0) | index and metadata design, memory, hybrid retrieval, fusion of text/table/image | `src/index/`, `src/memory/`, `results/e3_retrieval.csv`, `results/e4_transcript.md` | Kishore |
+| A1 Preprocessing and embedding (2.0) | multimodal parsing, OCR/detection, chunking, metadata, embedding choice | `src/rag/parsers.py`, `chunking.py`, `ocr.py`, `embedding.py`; `results/e1_inventory.json`, `results/final_30/e2_chunking.csv` | Kishore |
+| A2 Vector store, memory, retrieval (2.0) | index and metadata design, memory, hybrid retrieval, fusion of text/table/image | `src/rag/index.py`, `src/rag/memory.py`; `results/final_30/e3_retrieval.csv`, `results/final_30/e4_transcript.md` | Kishore |
 | A3 HLD and LLD (1.5) | diagrams, interfaces, sequence flow, every constraint mapped to a design decision | `docs/HLD.md`, `docs/LLD.md`, `docs/constraint_map.md` | Bhavani (Kishore writes the design notes) |
-| A4 Evaluation (2.0) | 30+ golden questions, Recall@k, MRR, correctness, faithfulness, automatic evaluation compared with golden set, 3+ failure cases | `eval/golden_set.jsonl`, `results/e5_*.csv`, `docs/failure_analysis.md` | Satya |
-| A5 Prompting layer (1.5) | 5-way ablation, self-improving loop on dev/test split, guardrails, ontology, benchmark table | `prompts/`, `results/e7_ablation.csv`, `results/e8_iterations.md`, `ontology.yaml`, `docs/guardrails.md` | Satya (prompts, loop), Vishruth (ontology), Bhavani (guardrails) |
-| Non-functional evidence (1.5) | consistency (5 runs), P95 latency under 90 s, guardrail + DoS overhead under 6 s, token use vs naive baseline | `results/e6_benchmark.csv` | Bhavani |
-| A6 Lessons learned (0.5) | honest group reflection and each member's own lesson | `docs/lessons.md`, contribution statement | everyone |
+| A4 Evaluation (2.0) | 30+ golden questions, Recall@k, MRR, correctness, faithfulness, automatic evaluation compared with golden set, 3+ failure cases | `eval/golden_*.jsonl`, `results/final_30/e5_*`, report section 11 (failure analysis) | Satya |
+| A5 Prompting layer (1.5) | 5-way ablation, self-improving loop on dev/test split, guardrails, ontology, benchmark table | `prompts/`, `results/final_30/e7_ablation.csv`, `results/final_30/e8_iterations.md`, `ontology.yaml`, `docs/guardrails.md` | Satya (prompts, loop), Vishruth (ontology), Bhavani (guardrails) |
+| Non-functional evidence (1.5) | consistency (5 runs), P95 latency under 90 s, guardrail + DoS overhead under 6 s, token use vs naive baseline | `results/final_30/e6_benchmark.json` | Bhavani |
+| A6 Lessons learned (0.5) | honest group reflection and each member's own lesson | report section 12, signed contribution statements | everyone |
 | Deliverables | report (10–15 pages), notebook, demo (8–10 min), signed contribution statement | `report/`, `notebooks/`, demo video link | Bhavani assembles, all review |
 
 Constraints from the brief we must prove with a measurement: P95 end-to-end under 90 s (FR3); DoS and guardrails under 6 s (FR4);
@@ -103,7 +106,7 @@ The other three each own a bounded module with a clear interface, so they can wo
 - `LLMClient.generate(prompt, params) -> str` with a `FakeLLMClient` for offline tests (Kishore)
 - `prompts/*.j2` templates take `question, hits, ontology` and return a grounded answer with citations (Satya)
 - `guardrails.check_input(q)` and `guardrails.check_output(answer, hits)` (Bhavani)
-- `eval/golden_set.jsonl`: `id, question, modality, answer, doc_id, page, split(dev|test)` (Satya)
+- `eval/golden_<name>.jsonl`: `id, question, modality, answer, doc_id, page, split(dev|test)` (one file per member)
 
 Rules: branch per person, pull request into `main`, run the offline tests before every push, never commit secrets or raw documents.
 
@@ -158,23 +161,20 @@ Part B runs alongside: each member finishes the registry code and golden set by 
 
 ---
 
-## 7. Demo plan (8–10 minutes, all four speak)
-
-Format to confirm: Assignment 1 used a recorded video. We record on Sat 28 in lab session S7 over a Teams or Meet call
-with all four joined, Kishore sharing the lab browser. If the Streamlit app is not reachable from the lab we demo from the notebook.
+## 7. Demo plan (8 to 10 minutes, all four speak)
+Recorded over a Teams or Meet call with all four joined, Kishore sharing the lab browser (live demo in `notebooks/live_demo.ipynb`). Planned for Sunday 29 or Monday 30 November. The online Streamlit app only replays recorded answers, so it is not used as a live demo. The script is kept by the team (not in this repository) and runs 9 min 20 s.
 
 | Time | Speaker | Content |
 |---|---|---|
-| 0:00–1:00 | Vishruth | Problem, user, corpus: counts of documents, pages, tables, images, ontology |
-| 1:00–4:00 | Kishore | Architecture (HLD), then live questions: one text, one table, one image answer, each with its source page; a follow-up question showing memory |
-| 4:00–6:30 | Satya | Golden set and metrics, prompt ablation table, self-improvement iterations, token savings against the naive baseline |
-| 6:30–9:00 | Bhavani | Guardrail demo (prompt injection, out-of-scope, personal data, refusal when there is no evidence), P50/P95 latency, consistency, DoS overhead |
-| 9:00–9:45 | all | One lesson each, in one sentence |
-
-Backup if the lab is down at recording time: pre-recorded clips of the notebook outputs and saved screenshots, taken during S6.
-
+| 0:00 to 0:45 | Kishore | Problem, scope, corpus size |
+| 0:45 to 1:55 | Vishruth | Corpus, parsing, ontology and metadata, chunking, embeddings |
+| 1:55 to 2:50 | Bhavani | Architecture (HLD) and guardrail design |
+| 2:50 to 5:50 | Kishore | Live demo: text, table, chart, memory follow-up, a miss (K-06), prompt injection, personal data, no-evidence refusal, and the off-topic question that reached the model |
+| 5:50 to 7:10 | Satya | Golden set, retrieval and answer results, LLM judge, failures |
+| 7:10 to 8:35 | Bhavani | Prompt ablation, self-improving loop, guardrail tests, latency, consistency |
+| 8:35 to 9:20 | Kishore | Limits, lessons, online app, close |
+Backup if the lab is down at recording time: record from the Streamlit app in Replay mode and say on camera that the answers were recorded in the lab.
 ---
-
 ## 8. Risks and fallbacks
 
 | Risk | Fallback |
@@ -210,10 +210,10 @@ Backup if the lab is down at recording time: pre-recorded clips of the notebook 
 ## 10. Submission checklist (Mon 30 Nov)
 
 - [ ] Report PDF (10–15 pages excluding appendix)
-- [ ] Notebook with stored outputs
-- [ ] Repository public, README correct, links work without login
+- [x] Notebook with stored outputs (`notebooks/part_a_demo.ipynb`)
+- [ ] Repository public, README correct, links work without login (check in a private window)
 - [ ] Demo video link opens without login
-- [ ] Golden set, ontology file, guardrail spec, ablation table, iteration log, benchmark table
+- [x] Golden set, ontology file, guardrail spec, ablation table, iteration log, benchmark table (files exist in the repository)
 - [ ] Contribution statement confirmed by all four members
 - [ ] No secrets or confidential data in the repo
 - [ ] Each member has submitted their own Part B
