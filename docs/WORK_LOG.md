@@ -32,7 +32,7 @@ Authorship: commits for the Satya-area (B4) code are under Kishore's identity, a
 - 147 raw PDFs uploaded to the lab `data/raw/`.
 - `gpt-oss:20b` pull fails on Ollama 0.12.6: HTTP 412 (needs a newer Ollama than the lab driver 535 supports).
 
-## Not done (nothing below has a real result yet)
+## Not done as of 28 Nov 14:55 (superseded: see the updates below and `PROJECT_PLAN.md` section 0)
 | Item | Rubric | Owner | Blocked by |
 |---|---|---|---|
 | Full-corpus ingest (parse + OCR + embed) | A1 | Kishore | lab time. Script ready: `scripts/ingest_corpus.py`. Seconds per document not yet measured. |
@@ -74,3 +74,12 @@ Authorship: commits for the Satya-area (B4) code are under Kishore's identity, a
 | `kishore/e10-docs` (this branch) | Refreshed stale docs; `scripts/e10_demo.py`; `notebooks/part_a_demo.ipynb`. |
 
 Still open: E10 run in the lab, notebook execution, demo app, video, report, lessons, contribution statement, Part B.
+
+## Update, Saturday 28 Nov 2026, night
+| Branch / PR | What |
+|---|---|
+| `kishore/demo-app`, `kishore/cloud-deploy` | `src/rag/demo.py`, Streamlit app (4 pages), `notebooks/live_demo.ipynb`, `requirements.txt` for Streamlit Cloud. App deployed at https://banking-rag-group22.streamlit.app/ (replays recorded answers). |
+| `kishore/fix-mermaid` (#31) | `docs/HLD.md` diagram had brackets inside a node label and did not render on GitHub. Fixed and checked with mermaid.js. |
+| `kishore/demo-label` (#32) | Notebook dropdown lists the 8 demo steps, all 30 golden questions and the guardrail cases. Input-blocked answers no longer say "sent to retrieval". 100 tests. |
+| `kishore/report-final` (#33) | Report: title page, abstract, constraint table, golden-set table, guardrail spec, lessons, conclusion, AI declaration. `report/build_pdf.py`. Real lab hours in the app (Prayogshala portal: 21 Nov, 23 Nov, 28 Nov). |
+Still open: demo video, signed contribution statements, final report PDF, Part B (each member).
