@@ -175,7 +175,7 @@ Retrieval and not fine-tuning, because the sources are long, change, and every a
 | | |
 |---|---|
 | Compute | BITS lab notebook: NVIDIA A100-SXM4-80GB, driver 535.309.01, 14 GB memory, 30 GB disk, 7.2 CPUs allowed (the lab reports 256) |
-| Lab sessions | 23 Nov (S2) and 28 Nov (session started 09:01 UTC by the process clock; experiments ran until about 13:30 UTC). **Exact booked hours: fill from the lab booking portal.** |
+| Lab sessions | Three lab launches on the Prayogshala portal (times IST): 21 Nov, booked 8:00 to 10:00 PM, launched 8:13 PM; 23 Nov (S2), booked 8:00 to 10:00 PM, launched 8:30 PM; 28 Nov, booked 2:00 to 4:00 PM, launched 2:28 PM. |
 | Software | PyTorch 2.8.0+cu128, Ollama 0.12.6, qwen3:8b (5.2 GB), sentence-transformers all-MiniLM-L6-v2, PyMuPDF, python-pptx, RapidOCR, Jinja2 (full list: results/lab_packages.txt) |
 | Corpus | 166 of 167 files parsed, 8,307 pages, 20,339 chunks. 20 decks are synthetic. OCR text exists only for the decks and the first documents |
 | Code | 90+ offline tests (fake model, they check the code and are not results); all reported numbers come from real lab runs in results/ |
