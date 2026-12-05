@@ -10,8 +10,7 @@ venv/
 .env
 *.key
 
-# Large or regenerable data (the corpus inventory is committed, the raw files are not)
-data/raw/
+# Large or regenerable data. The raw public RBI PDFs in data/raw/ ARE committed (147 files, about 107 MB, see data/README.md)
 data/cache/
 data/index/
 models/

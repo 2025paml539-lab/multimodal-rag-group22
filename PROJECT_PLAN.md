@@ -108,7 +108,7 @@ The other three each own a bounded module with a clear interface, so they can wo
 - `guardrails.check_input(q)` and `guardrails.check_output(answer, hits)` (Bhavani)
 - `eval/golden_<name>.jsonl`: `id, question, modality, answer, doc_id, page, split(dev|test)` (one file per member)
 
-Rules: branch per person, pull request into `main`, run the offline tests before every push, never commit secrets or raw documents.
+Rules: branch per person, pull request into `main`, run the offline tests before every push, never commit secrets. (Update: the raw documents are public RBI PDFs and are committed in `data/raw/`; see `data/README.md`.)
 
 ---
 
@@ -202,7 +202,7 @@ Backup if the lab is down at recording time: record from the Streamlit app in Re
 - Worked example per modality (text, table, image) with its source.
 - HLD and LLD must map every constraint (FR1–FR5, NFR1–NFR2) to a design decision.
 - Individual contribution statement signed by all four, each with their own lesson learned.
-- Commit no API keys, no raw documents, no passwords. Public documents only.
+- Commit no API keys and no passwords. Public documents only (the raw public RBI PDFs are in `data/raw/`).
 - After every lab session, copy results out of the lab. The notebook is the only copy otherwise.
 - Not yet verified: whether the GPU and notebook work outside a booked slot; whether Streamlit can be reached from the lab; whether two sessions can be booked in one day.
 - Submission is on Taxila, Assignment 2: report PDF, notebook, repository link, demo link, contribution statement, golden set, ontology and benchmark files. One member submits for the group. Part B is submitted separately by each member.
