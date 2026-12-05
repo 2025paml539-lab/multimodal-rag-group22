@@ -1,7 +1,7 @@
 # Multimodal Document Retrieval System — Group 22
 
 **PCAM\* ZG516 Applied Generative AI · Group Major Project / Assignment 2 · Part A (12 marks)**
-Deadline: Monday 30 November 2026, 11:59 PM
+Deadline: Sunday 6 December 2026, 11:59 PM (extended; the Taxila reminder shows this date, the original date in the brief was 30 November 2026)
 
 | Member | BITS ID | Main area |
 |---|---|---|
@@ -42,6 +42,7 @@ under 6 s; the same answer on 5+ repeated runs; fewer tokens than a naive "send 
 | [`docs/LAB_SETUP.md`](docs/LAB_SETUP.md), [`docs/LAB_RUNBOOK.md`](docs/LAB_RUNBOOK.md) | Lab setup, and the run order for ingest and experiments |
 | [`docs/DEMO.md`](docs/DEMO.md) | The demo front ends: lab notebook and Streamlit app |
 | [`docs/WORK_LOG.md`](docs/WORK_LOG.md) | Dated history by branch |
+| [`docs/PART_B_LINKS.md`](docs/PART_B_LINKS.md) | Where each member's individual Part B work is |
 | `scripts/lab_start.sh` | Start-of-session script (starts Ollama on the GPU, pulls the model) |
 
 ## Online app

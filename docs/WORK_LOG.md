@@ -1,6 +1,6 @@
 # Work log and pending work
 
-Written Saturday 28 Nov 2026, 14:55. Deadline: **Monday 30 Nov 2026, 11:59 PM**. Dates and branches below come from `git log` on `main`. Anything not in git is marked "reported by Kishore" or "not verified".
+Written Saturday 28 Nov 2026, 14:55. Deadline: **Sunday 6 Dec 2026, 11:59 PM** (extended; the original date was 30 Nov). Dates and branches below come from `git log` on `main`. Anything not in git is marked "reported by Kishore" or "not verified".
 
 ## How to read the numbers in this repository
 - Offline tests and `scripts/run_experiments.py --llm fake --embedder hash` use a fake LLM and a hash embedder. They check that the code runs. **Their output is never a result and is never put in `results/` or the report.**
