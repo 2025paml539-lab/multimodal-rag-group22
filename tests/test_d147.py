@@ -7,6 +7,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
+class TestQuestionOverlap(unittest.TestCase):
+    def test_overlap_matches_hits_relevant(self):
+        from rag import Element, Modality
+        from rag.elements import Hit
+        from rag.guardrails import hits_relevant, question_overlap
+        el = Element("D1", 1, Modality.TEXT, "Customers must submit proof of address within three months.")
+        hits = [Hit(element=el, score=1.0, rank=1)]
+        self.assertGreater(question_overlap("proof of address within three months", hits), 0.6)
+        self.assertEqual(question_overlap("recipe for biryani", hits), 0.0)
+        self.assertEqual(question_overlap("anything", []), 0.0)
+        self.assertTrue(hits_relevant("proof of address", hits))
+        self.assertFalse(hits_relevant("recipe for biryani", hits))
+
+
 class TestPngPixmap(unittest.TestCase):
     def test_every_colorspace_becomes_writable(self):
         try:
