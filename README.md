@@ -60,7 +60,8 @@ The tests use a fake model and a hash embedder. They check the code and are **no
 
 ## Repository layout
 ```
-corpus/        manifest.csv and doc_metadata.csv: one row per document. Raw files are not committed. sample_decks/ holds the 20 synthetic decks
+data/raw/      the 147 public RBI PDFs used (D001 to D148, D130 is not in the lab copy); hashes in corpus/manifest.csv, details in data/README.md
+corpus/        manifest.csv and doc_metadata.csv: one row per document. sample_decks/ holds the 20 synthetic decks
 src/rag/       elements, chunking, parsers, ocr, embedding, index, memory, llm, prompts, guardrails, pipeline, eval_metrics, auto_eval, demo
 prompts/       Jinja2 prompt templates
 eval/          golden_*.jsonl (30 questions), guardrail_tests.jsonl, synthetic/ (60 synthetic-deck questions)
@@ -72,6 +73,7 @@ report/        report source and PDF builder
 scripts/       ingest_corpus.py, run_experiments.py, e10_demo.py, bench_speed.py, lab_start.sh and helpers
 tests/         offline tests (fake model, no GPU)
 evidence/      lab session evidence
+contributions/ the signed individual contribution statements
 ontology.yaml  metadata ontology
 ```
 
@@ -107,5 +109,5 @@ Dated history by branch: [`docs/WORK_LOG.md`](docs/WORK_LOG.md). Real lab result
 
 - No confidential, proprietary or personal data. Public documents only.
 - Branch per person, pull request into `main`, offline tests pass before every push.
-- No secrets in the repository. Raw documents and model files are not committed.
+- No secrets in the repository. The raw documents are public RBI PDFs and are committed in `data/raw/`; model files and the built index are not.
 - Every number in the report comes from a result file in this repository.

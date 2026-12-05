@@ -8,7 +8,7 @@ source ~/venv_rag/bin/activate
 cd ~/multimodal-rag-group22 && git checkout main && git pull
 bash scripts/lab_start.sh qwen3:8b            # expect library=CUDA
 ```
-Raw PDFs are not in git. If `ls data/raw | wc -l` is not 147, upload `raw_pdfs.zip` and run `unzip -oq ~/raw_pdfs.zip -d data/raw`.
+The 147 raw PDFs are in git under `data/raw/`. If `ls data/raw | wc -l` is not 147, run `git pull`. If git refuses because files in `data/raw` would be overwritten, run `mv data/raw ~/raw_backup` and pull again. Check them with `python scripts/verify_raw.py` (SHA-256 against `corpus/manifest.csv`).
 
 ## 1. Ingest the corpus (the slowest step, start it first)
 ```bash
