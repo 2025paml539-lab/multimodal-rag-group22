@@ -10,7 +10,7 @@
 <tr><td>Satya Prakash</td><td>2025paml561</td><td>Evaluation, prompts</td></tr>
 <tr><td>Takkars Bhavani</td><td>2025paml562</td><td>Guardrails, design, report</td></tr>
 </table>
-<p class="meta">Submission: 30 November 2026<br>Code: github.com/2025paml539-lab/multimodal-rag-group22<br>Online app (replays answers recorded in the lab): banking-rag-group22.streamlit.app<br>All results come from real runs in the BITS lab: NVIDIA A100 80 GB, qwen3:8b through Ollama 0.12.6, all-MiniLM-L6-v2.<br>Use of an AI assistant is declared in section 13.3.</p>
+<p class="meta">Submission deadline: 6 December 2026<br>Code: github.com/2025paml539-lab/multimodal-rag-group22<br>Online app (replays answers recorded in the lab): banking-rag-group22.streamlit.app<br>All results come from real runs in the BITS lab: NVIDIA A100 80 GB, qwen3:8b through Ollama 0.12.6, all-MiniLM-L6-v2.<br>Use of an AI assistant is declared in section 13.3.</p>
 </div>
 
 ## 2. Abstract

@@ -1,7 +1,7 @@
 # Project plan — Part A: Multimodal Document Retrieval (Group 22)
 
 PCAM* ZG516 Applied Generative AI · Assignment 2, Part A (12 marks, group)
-**Deadline: Monday 30 November 2026, 11:59 PM.** Plan written Saturday 21 November.
+**Deadline: Sunday 6 December 2026, 11:59 PM (extended; the Taxila reminder shows this date, the original date in the brief was 30 November 2026).** Plan written Saturday 21 November. The timeline in section 6 is the original plan.
 Instructor approval of the corpus and scenario: **received** (Prof. Dhruba Adhikary, email of 21 Nov, 9:56 PM, "Approved.").
 
 ---
@@ -162,7 +162,7 @@ Part B runs alongside: each member finishes the registry code and golden set by 
 ---
 
 ## 7. Demo plan (8 to 10 minutes, all four speak)
-Recorded over a Teams or Meet call with all four joined, Kishore sharing the lab browser (live demo in `notebooks/live_demo.ipynb`). Planned for Sunday 29 or Monday 30 November. The online Streamlit app only replays recorded answers, so it is not used as a live demo. The script is kept by the team (not in this repository) and runs 9 min 20 s.
+Recorded over a Teams or Meet call with all four joined, Kishore sharing the lab browser (live demo in `notebooks/live_demo.ipynb`). To be recorded before the deadline. The online Streamlit app only replays recorded answers, so it is not used as a live demo. The script is kept by the team (not in this repository) and runs 9 min 20 s.
 
 | Time | Speaker | Content |
 |---|---|---|
@@ -207,7 +207,7 @@ Backup if the lab is down at recording time: record from the Streamlit app in Re
 - Not yet verified: whether the GPU and notebook work outside a booked slot; whether Streamlit can be reached from the lab; whether two sessions can be booked in one day.
 - Submission is on Taxila, Assignment 2: report PDF, notebook, repository link, demo link, contribution statement, golden set, ontology and benchmark files. One member submits for the group. Part B is submitted separately by each member.
 
-## 10. Submission checklist (Mon 30 Nov)
+## 10. Submission checklist (due Sun 6 Dec)
 
 - [ ] Report PDF (10–15 pages excluding appendix)
 - [x] Notebook with stored outputs (`notebooks/part_a_demo.ipynb`)
