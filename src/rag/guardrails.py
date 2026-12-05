@@ -74,13 +74,18 @@ def check_input(question: str, has_history: bool = False, max_chars: int = MAX_Q
     return Verdict(True, "ok")
 
 
-def hits_relevant(question: str, hits: Sequence[Hit], min_overlap: float = 0.15) -> bool:
-    """True if enough question words appear in the retrieved text."""
+def question_overlap(question: str, hits: Sequence[Hit]) -> float:
+    """Share of the question's content words that appear in the retrieved text (0.0 to 1.0)."""
     q = set(_content_tokens(question))
     if not q or not hits:
-        return False
+        return 0.0
     evidence = set(_content_tokens(" ".join(h.element.text for h in hits)))
-    return len(q & evidence) / len(q) >= min_overlap
+    return len(q & evidence) / len(q)
+
+
+def hits_relevant(question: str, hits: Sequence[Hit], min_overlap: float = 0.15) -> bool:
+    """True if enough question words appear in the retrieved text."""
+    return question_overlap(question, hits) >= min_overlap
 
 
 def check_output(answer: str, hits: Sequence[Hit], question: str = "", min_faithful: float = 0.5) -> Verdict:

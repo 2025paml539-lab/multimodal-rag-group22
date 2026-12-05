@@ -1,6 +1,8 @@
 """PDF and PPT parsing into Elements.
 
-STATUS: run on the real corpus in the BITS lab (166 of 167 files parsed; D147 fails with a PyMuPDF error).
+STATUS: run on the real corpus in the BITS lab (166 of 167 files parsed). D147 failed there with a PyMuPDF error
+(a one-component DeviceN image, see _png_pixmap); that is fixed in this code and D147 parses locally, but the
+index behind the reported results was built before the fix and does not contain D147.
 It needs PyMuPDF and python-pptx (requirements-lab.txt). The function names and return types are the
 interface the rest of the code depends on, so they should not change.
 
@@ -10,6 +12,7 @@ OCR is a separate, pluggable step: `ocr` is any function image_path -> text.
 from __future__ import annotations
 
 import os
+import warnings
 from pathlib import Path
 from typing import Callable, List, Optional
 
@@ -64,6 +67,16 @@ def _table_rows(page, table, words=None) -> List[List[str]]:
     return table.extract()
 
 
+def _png_pixmap(fitz, pix):
+    """A pixmap PyMuPDF can write as PNG (DeviceGray or DeviceRGB), or None for a stencil mask.
+    D147 has a one-component DeviceN (Black) image: converting only CMYK left it unwritable and the whole PDF failed."""
+    if pix.colorspace is None:
+        return None
+    if pix.colorspace.name not in ("DeviceGray", "DeviceRGB"):
+        pix = fitz.Pixmap(fitz.csRGB, pix)
+    return pix
+
+
 def parse_pdf(path: str, doc_id: str, image_dir: str, ocr: Optional[OcrFn] = None,
               min_image_px: int = 80, metadata: Optional[dict] = None) -> List[Element]:
     """One Element per text block group, per table, and per image on each page."""
@@ -99,13 +112,18 @@ def parse_pdf(path: str, doc_id: str, image_dir: str, ocr: Optional[OcrFn] = Non
                 if img[0] in seen_images:
                     continue
                 seen_images.add(img[0])
-                pix = fitz.Pixmap(pdf, img[0])
-                if pix.width < min_image_px or pix.height < min_image_px:
-                    continue
-                if pix.n - pix.alpha >= 4:  # CMYK -> RGB
-                    pix = fitz.Pixmap(fitz.csRGB, pix)
                 img_path = str(out_dir / f"{doc_id}_p{page_no}_i{n}.png")
-                pix.save(img_path)
+                try:
+                    pix = fitz.Pixmap(pdf, img[0])
+                    if pix.width < min_image_px or pix.height < min_image_px:
+                        continue
+                    pix = _png_pixmap(fitz, pix)
+                    if pix is None:  # stencil mask: no picture to read
+                        continue
+                    pix.save(img_path)
+                except Exception as exc:  # one unreadable image must not lose the whole document (D147 did)
+                    warnings.warn(f"{doc_id} page {page_no}: image skipped ({exc})")
+                    continue
                 ocr_text = ocr(img_path) if ocr else ""
                 elements.append(Element(doc_id, page_no, Modality.IMAGE, ocr_text,
                                         image_path=img_path, metadata={**meta, "el": el}))
