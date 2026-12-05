@@ -34,6 +34,7 @@ under 6 s; the same answer on 5+ repeated runs; fewer tokens than a naive "send 
 ## Documents
 | File | What it is |
 |---|---|
+| [`submission/Group22_Assignment2_PartA_Submission_Summary.pdf`](submission/Group22_Assignment2_PartA_Submission_Summary.pdf) | Index of every Part A deliverable with full links |
 | [`report/REPORT_DRAFT.md`](report/REPORT_DRAFT.md) | The Part A report source (`report/build_pdf.py` builds the PDF) |
 | [`results/README.md`](results/README.md) | Which result folder is which. **Report numbers come from `results/final_30/` and `results/e10/`** |
 | [`PROJECT_PLAN.md`](PROJECT_PLAN.md) | Roles, rubric mapping, plan, status |
